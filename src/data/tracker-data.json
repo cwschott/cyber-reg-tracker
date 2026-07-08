@@ -1,0 +1,227 @@
+{
+  "meta": {
+    "version": "0.1.0",
+    "description": "Global Cyber Regulation Tracker - country-level cybersecurity law and policy data",
+    "maintainer": "Cole",
+    "statusValues": ["none", "proposed", "enacted", "in_force"],
+    "disclaimer": "Informational only, not legal advice. Verify all entries against cited primary sources before publishing."
+  },
+  "schema": {
+    "country": "string - common English name",
+    "iso3": "string - ISO 3166-1 alpha-3 code",
+    "region": "string",
+    "lastVerified": "YYYY-MM-DD - date YOU last checked the sources",
+    "breachNotification": {
+      "status": "none | proposed | enacted | in_force",
+      "law": "name of statute",
+      "deadline": "notification timeline (e.g. '72 hours')",
+      "regulator": "who gets notified",
+      "summary": "1-2 plain-English sentences",
+      "source": "URL to primary source (statute or official gov page)"
+    },
+    "nationalCyberAgency": {
+      "exists": "boolean",
+      "name": "string",
+      "established": "year",
+      "source": "URL"
+    },
+    "ransomwarePaymentPolicy": {
+      "status": "none | proposed | enacted | in_force",
+      "scope": "who it applies to (e.g. 'public sector + CNI', 'economy-wide reporting only')",
+      "summary": "string",
+      "source": "URL"
+    },
+    "dataLocalization": {
+      "status": "none | sectoral | broad",
+      "summary": "string",
+      "source": "URL"
+    },
+    "budapestConvention": {
+      "status": "not_signed | signed | ratified",
+      "year": "year of ratification/accession if applicable",
+      "source": "URL"
+    }
+  },
+  "countries": [
+    {
+      "country": "United States",
+      "iso3": "USA",
+      "region": "North America",
+      "lastVerified": "2026-07-08",
+      "breachNotification": {
+        "status": "in_force",
+        "law": "State-level laws (all 50 states) + sectoral federal laws (HIPAA, GLBA) + CIRCIA (critical infrastructure)",
+        "deadline": "Varies by state (30-90 days typical); CIRCIA: 72 hours for covered cyber incidents, 24 hours for ransom payments (VERIFY: CIRCIA final rule implementation status)",
+        "regulator": "State attorneys general; CISA for critical infrastructure under CIRCIA",
+        "summary": "No single federal breach law. All 50 states require consumer notification. CIRCIA adds mandatory federal reporting for critical infrastructure sectors.",
+        "source": "https://www.cisa.gov/topics/cyber-threats-and-advisories/information-sharing/cyber-incident-reporting-critical-infrastructure-act-2022-circia"
+      },
+      "nationalCyberAgency": {
+        "exists": true,
+        "name": "Cybersecurity and Infrastructure Security Agency (CISA)",
+        "established": 2018,
+        "source": "https://www.cisa.gov/about"
+      },
+      "ransomwarePaymentPolicy": {
+        "status": "none",
+        "scope": "No payment ban; OFAC sanctions risk if paying sanctioned entities; CIRCIA requires reporting ransom payments within 24 hours (critical infrastructure)",
+        "summary": "Payments are legal but strongly discouraged. Paying a sanctioned group can violate OFAC rules. A federal ban was considered and rejected in 2023.",
+        "source": "https://ofac.treasury.gov/recent-actions"
+      },
+      "dataLocalization": {
+        "status": "sectoral",
+        "summary": "No general localization mandate. Sectoral restrictions exist (e.g., defense data under ITAR, restrictions on bulk data transfers to countries of concern under EO 14117).",
+        "source": "https://www.justice.gov/nsd/data-security"
+      },
+      "budapestConvention": {
+        "status": "ratified",
+        "year": 2006,
+        "source": "https://www.coe.int/en/web/conventions/full-list?module=signatures-by-treaty&treatynum=185"
+      }
+    },
+    {
+      "country": "Germany",
+      "iso3": "DEU",
+      "region": "Europe (EU)",
+      "lastVerified": "2026-07-08",
+      "breachNotification": {
+        "status": "in_force",
+        "law": "GDPR (Art. 33-34) + BSI Act / NIS2 implementation (NIS2UmsuCG)",
+        "deadline": "72 hours to regulator (GDPR); 24-hour early warning for significant incidents under NIS2",
+        "regulator": "State DPAs / BfDI (GDPR); BSI (NIS2 incidents)",
+        "summary": "Dual regime: GDPR covers personal data breaches; NIS2 implementation adds incident reporting for essential and important entities. VERIFY: final status of Germany's NIS2 implementation law (was delayed past the Oct 2024 EU deadline).",
+        "source": "https://www.bsi.bund.de/EN/Das-BSI/Auftrag/Gesetze-und-Verordnungen/NIS-Richtlinien/nis-richtlinien_node.html"
+      },
+      "nationalCyberAgency": {
+        "exists": true,
+        "name": "Bundesamt für Sicherheit in der Informationstechnik (BSI)",
+        "established": 1991,
+        "source": "https://www.bsi.bund.de/EN/Das-BSI/das-bsi_node.html"
+      },
+      "ransomwarePaymentPolicy": {
+        "status": "none",
+        "scope": "No ban; official guidance strongly advises against payment",
+        "summary": "No legal prohibition. BSI and BKA advise against paying. EU-level sanctions rules apply if recipient is sanctioned.",
+        "source": "https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Cyber-Sicherheitslage/Methoden-der-Cyber-Kriminalitaet/Ransomware/ransomware_node.html"
+      },
+      "dataLocalization": {
+        "status": "none",
+        "summary": "No general localization requirement. GDPR restricts transfers outside the EU/EEA to jurisdictions without adequacy, but data can flow freely within the EU.",
+        "source": "https://gdpr-info.eu/chapter-5/"
+      },
+      "budapestConvention": {
+        "status": "ratified",
+        "year": 2009,
+        "source": "https://www.coe.int/en/web/conventions/full-list?module=signatures-by-treaty&treatynum=185"
+      }
+    },
+    {
+      "country": "United Kingdom",
+      "iso3": "GBR",
+      "region": "Europe (non-EU)",
+      "lastVerified": "2026-07-08",
+      "breachNotification": {
+        "status": "in_force",
+        "law": "UK GDPR + Data Protection Act 2018; NIS Regulations 2018 (Cyber Security and Resilience Bill pending to expand scope)",
+        "deadline": "72 hours to ICO for personal data breaches",
+        "regulator": "Information Commissioner's Office (ICO); sector regulators under NIS",
+        "summary": "UK GDPR mirrors EU rules post-Brexit. The Cyber Security and Resilience Bill will expand NIS-style obligations. VERIFY: current status of the CS&R Bill in Parliament.",
+        "source": "https://ico.org.uk/for-organisations/report-a-breach/"
+      },
+      "nationalCyberAgency": {
+        "exists": true,
+        "name": "National Cyber Security Centre (NCSC, part of GCHQ)",
+        "established": 2016,
+        "source": "https://www.ncsc.gov.uk/section/about-ncsc/what-we-do"
+      },
+      "ransomwarePaymentPolicy": {
+        "status": "proposed",
+        "scope": "Targeted payment ban for public sector bodies (incl. local government) and regulated critical national infrastructure operators; economy-wide payment prevention/reporting regime for everyone else",
+        "summary": "Government confirmed in July 2025 it will legislate a targeted ban after public consultation (72% support). Draft legislation pending; earliest implementation early 2026. VERIFY: whether the bill has been introduced/passed.",
+        "source": "https://www.gov.uk/government/consultations/ransomware-proposals-to-increase-incident-reporting-and-reduce-payments-to-criminals"
+      },
+      "dataLocalization": {
+        "status": "none",
+        "summary": "No general localization requirement. UK GDPR restricts international transfers absent adequacy or safeguards.",
+        "source": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/"
+      },
+      "budapestConvention": {
+        "status": "ratified",
+        "year": 2011,
+        "source": "https://www.coe.int/en/web/conventions/full-list?module=signatures-by-treaty&treatynum=185"
+      }
+    },
+    {
+      "country": "China",
+      "iso3": "CHN",
+      "region": "Asia-Pacific",
+      "lastVerified": "2026-07-08",
+      "breachNotification": {
+        "status": "in_force",
+        "law": "Cybersecurity Law (2017), Data Security Law (2021), Personal Information Protection Law / PIPL (2021), Network Data Security Management Regulations (2025)",
+        "deadline": "Immediate/prompt notification to regulators for serious incidents; specific timelines vary by regulation and severity",
+        "regulator": "Cyberspace Administration of China (CAC), Ministry of Public Security, sector regulators",
+        "summary": "Layered regime: CSL, DSL, and PIPL together require incident reporting and user notification. Enforcement is active and state-driven.",
+        "source": "http://www.cac.gov.cn/"
+      },
+      "nationalCyberAgency": {
+        "exists": true,
+        "name": "Cyberspace Administration of China (CAC)",
+        "established": 2014,
+        "source": "http://www.cac.gov.cn/"
+      },
+      "ransomwarePaymentPolicy": {
+        "status": "none",
+        "scope": "No explicit payment ban or dedicated ransomware statute",
+        "summary": "No specific ransomware payment law; incidents fall under general cybersecurity and criminal law. Reporting obligations under CSL/DSL effectively require disclosure.",
+        "source": "http://www.cac.gov.cn/"
+      },
+      "dataLocalization": {
+        "status": "broad",
+        "summary": "Strictest major regime. Critical information infrastructure operators must store personal info and important data domestically; cross-border transfers require CAC security assessment, certification, or standard contract. 2024 easing exempted some low-volume transfers.",
+        "source": "http://www.cac.gov.cn/2022-07/07/c_1658811536396503.htm"
+      },
+      "budapestConvention": {
+        "status": "not_signed",
+        "year": null,
+        "source": "https://www.coe.int/en/web/conventions/full-list?module=signatures-by-treaty&treatynum=185"
+      }
+    },
+    {
+      "country": "India",
+      "iso3": "IND",
+      "region": "Asia-Pacific",
+      "lastVerified": "2026-07-08",
+      "breachNotification": {
+        "status": "in_force",
+        "law": "CERT-In Directions (2022) under IT Act; Digital Personal Data Protection Act 2023 (DPDP) + DPDP Rules",
+        "deadline": "6 hours to CERT-In for specified cyber incidents (one of the strictest globally); DPDP requires notifying the Data Protection Board and affected users of personal data breaches",
+        "regulator": "CERT-In; Data Protection Board of India (under DPDP)",
+        "summary": "The 6-hour CERT-In reporting window is a global outlier. DPDP Act adds a personal-data breach regime. VERIFY: DPDP Rules enforcement timeline and Data Protection Board operational status.",
+        "source": "https://www.cert-in.org.in/Directions70B.jsp"
+      },
+      "nationalCyberAgency": {
+        "exists": true,
+        "name": "CERT-In (Indian Computer Emergency Response Team); NCIIPC for critical infrastructure",
+        "established": 2004,
+        "source": "https://www.cert-in.org.in/"
+      },
+      "ransomwarePaymentPolicy": {
+        "status": "none",
+        "scope": "No payment ban; CERT-In 6-hour reporting applies to ransomware incidents",
+        "summary": "No prohibition on payments, but ransomware attacks must be reported to CERT-In within 6 hours.",
+        "source": "https://www.cert-in.org.in/Directions70B.jsp"
+      },
+      "dataLocalization": {
+        "status": "sectoral",
+        "summary": "RBI mandates payment system data be stored only in India (2018). DPDP Act allows transfers except to government-blacklisted countries, but sectoral rules can be stricter. VERIFY: current DPDP transfer restrictions.",
+        "source": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11244"
+      },
+      "budapestConvention": {
+        "status": "not_signed",
+        "year": null,
+        "source": "https://www.coe.int/en/web/conventions/full-list?module=signatures-by-treaty&treatynum=185"
+      }
+    }
+  ]
+}
