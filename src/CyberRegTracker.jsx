@@ -3,7 +3,7 @@ import DATA from './data/tracker-data.json';
 
 // ─────────────────────────────────────────────────────────────
 // GLOBAL CYBER REGULATION TRACKER
-// In production: replace DATA with `import data from './cyber-regulation-tracker-data.json'`
+// All content lives in data/tracker-data.json
 // ─────────────────────────────────────────────────────────────
 
 
@@ -19,8 +19,8 @@ const T = {
   enacted: "#2B5DA8",
   proposed: "#B07C10",
   none: "#9AA0A8",
-  verify: "#B07C10",
-  verifyBg: "#FBF3DF",
+  pending: "#8A5F06",
+  pendingBg: "#FBF3DF",
 };
 
 const STAGES = ["none", "proposed", "enacted", "in_force"];
@@ -50,25 +50,25 @@ function Badge({ status }) {
     <span style={{
       fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, letterSpacing: ".06em",
       textTransform: "uppercase", color: c, border: `1px solid ${c}`,
-      padding: "2px 7px", borderRadius: 3, whiteSpace: "nowrap",
+      padding: "2px 7px", borderRadius: 3, whiteSpace: "nowrap", justifySelf: "start", lineHeight: 1.5,
     }}>{STAGE_LABEL[status]}</span>
   );
 }
 
-function VerifyTag({ text }) {
+function PendingTag({ text }) {
   return (
     <div style={{
-      display: "inline-flex", gap: 6, alignItems: "baseline", background: T.verifyBg,
-      border: `1px solid ${T.verify}`, borderRadius: 3, padding: "4px 8px", marginTop: 6,
+      display: "inline-flex", gap: 6, alignItems: "baseline", background: T.pendingBg,
+      border: `1px solid ${T.pending}`, borderRadius: 3, padding: "4px 8px", marginTop: 6,
     }}>
-      <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, fontWeight: 600, letterSpacing: ".08em", color: T.verify }}>VERIFY</span>
+      <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, fontWeight: 600, letterSpacing: ".08em", color: T.pending }}>PENDING</span>
       <span style={{ fontSize: 12.5, color: T.ink }}>{text}</span>
     </div>
   );
 }
 
 // ── Detail section for expanded rows ─────────────────────────
-function Detail({ label, status, children, verify, source }) {
+function Detail({ label, status, children, pending, sources = [] }) {
   return (
     <div style={{ borderTop: `1px solid ${T.hairline}`, padding: "14px 0" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
@@ -76,12 +76,14 @@ function Detail({ label, status, children, verify, source }) {
         {status && <Badge status={status} />}
       </div>
       <div style={{ fontSize: 14, lineHeight: 1.55, color: T.ink, marginTop: 8 }}>{children}</div>
-      {verify && <VerifyTag text={verify} />}
-      {source && (
-        <div style={{ marginTop: 6 }}>
-          <a href={source} target="_blank" rel="noreferrer" style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: T.enacted, textDecoration: "none", borderBottom: `1px dotted ${T.enacted}` }}>
-            Primary source ↗
-          </a>
+      {pending && <PendingTag text={pending} />}
+      {sources.length > 0 && (
+        <div style={{ marginTop: 8, display: "flex", gap: "4px 16px", flexWrap: "wrap" }}>
+          {sources.map((src) => (
+            <a key={src.url} href={src.url} target="_blank" rel="noreferrer" style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: T.enacted, textDecoration: "none", borderBottom: `1px dotted ${T.enacted}` }}>
+              {src.label} ↗
+            </a>
+          ))}
         </div>
       )}
     </div>
@@ -94,16 +96,21 @@ export default function CyberRegTracker() {
 
   const regions = ["All", ...new Set(DATA.countries.map((c) => c.region))];
   const rows = DATA.countries.filter((c) => region === "All" || c.region === region);
-  const verifyCount = DATA.countries.reduce((n, c) =>
-    n + ["breachNotification", "ransomwarePaymentPolicy", "dataLocalization"].filter((k) => c[k].verify).length, 0);
+  const pendingCount = DATA.countries.reduce((n, c) =>
+    n + ["breachNotification", "ransomwarePaymentPolicy", "dataLocalization"].filter((k) => c[k].pending).length, 0);
 
   return (
-    <div style={{ minHeight: "100vh", background: T.paper, color: T.ink, fontFamily: "'Libre Franklin', sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: T.paper, color: T.ink, textAlign: "left", fontFamily: "'Libre Franklin', sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap');
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
         .row-btn:focus-visible { outline: 2px solid ${T.enacted}; outline-offset: -2px; }
         .row-btn:hover { background: #FDFDFC; }
+        .matrix-row { display: grid; grid-template-columns: minmax(150px, 1.4fr) 1fr 1fr 0.9fr 0.9fr; gap: 8px; }
+        @media (max-width: 640px) {
+          .matrix-row { grid-template-columns: 1.3fr 1fr 1fr; }
+          .matrix-row > :nth-child(n + 4) { display: none; }
+        }
       `}</style>
 
       {/* ── Header ── */}
@@ -116,7 +123,7 @@ export default function CyberRegTracker() {
         </h1>
         <p style={{ fontSize: 15.5, lineHeight: 1.6, color: T.inkSoft, maxWidth: 560, margin: 0 }}>
           Breach notification, ransomware payment policy, data localization, and treaty status —
-          tracked as legislative <em>stages</em>, not yes/no answers, with a primary source for every entry.
+          tracked as legislative <em>stages</em>, not yes/no answers, with sources for every entry.
         </p>
 
         {/* Stage legend */}
@@ -141,8 +148,8 @@ export default function CyberRegTracker() {
             color: region === r ? T.paper : T.inkSoft,
           }}>{r}</button>
         ))}
-        <span style={{ marginLeft: "auto", fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: T.verify }}>
-          {verifyCount} entries flagged for verification
+        <span style={{ marginLeft: "auto", fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: T.pending }}>
+          {pendingCount} entries with pending changes
         </span>
       </div>
 
@@ -150,9 +157,8 @@ export default function CyberRegTracker() {
       <main style={{ maxWidth: 980, margin: "0 auto", padding: "0 24px 72px" }}>
         <div style={{ background: T.panel, border: `1px solid ${T.hairline}`, borderRadius: 6, overflow: "hidden" }}>
           {/* Column headers */}
-          <div style={{
-            display: "grid", gridTemplateColumns: "minmax(150px,1.4fr) 1fr 1fr 0.9fr 0.9fr",
-            gap: 8, padding: "12px 18px", borderBottom: `1px solid ${T.hairline}`, background: "#FCFCFB",
+          <div className="matrix-row" style={{
+            padding: "12px 18px", borderBottom: `1px solid ${T.hairline}`, background: "#FCFCFB",
           }}>
             {["Country", "Breach notification", "Ransomware payments", "Data localization", "Budapest Conv."].map((h) => (
               <span key={h} style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, letterSpacing: ".1em", textTransform: "uppercase", color: T.inkSoft }}>{h}</span>
@@ -161,16 +167,15 @@ export default function CyberRegTracker() {
 
           {rows.map((c) => {
             const open = expanded === c.iso3;
-            const hasVerify = c.breachNotification.verify || c.ransomwarePaymentPolicy.verify || c.dataLocalization.verify;
+            const hasPending = c.breachNotification.pending || c.ransomwarePaymentPolicy.pending || c.dataLocalization.pending;
             return (
               <div key={c.iso3} style={{ borderBottom: `1px solid ${T.hairline}` }}>
                 <button
-                  className="row-btn"
+                  className="row-btn matrix-row"
                   onClick={() => setExpanded(open ? null : c.iso3)}
                   aria-expanded={open}
                   style={{
-                    display: "grid", gridTemplateColumns: "minmax(150px,1.4fr) 1fr 1fr 0.9fr 0.9fr",
-                    gap: 8, alignItems: "center", width: "100%", padding: "16px 18px",
+                    alignItems: "center", width: "100%", padding: "16px 18px",
                     background: "transparent", border: "none", cursor: "pointer", textAlign: "left",
                     fontFamily: "inherit", color: "inherit",
                   }}
@@ -178,7 +183,7 @@ export default function CyberRegTracker() {
                   <span>
                     <span style={{ fontWeight: 700, fontSize: 15 }}>{c.country}</span>
                     <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, color: T.inkSoft, marginLeft: 8 }}>{c.iso3}</span>
-                    {hasVerify && <span title="Contains items to verify" style={{ marginLeft: 8, color: T.verify, fontSize: 12 }}>⚑</span>}
+                    {hasPending && <span title="Has pending changes" style={{ marginLeft: 8, color: T.pending, fontSize: 12 }}>⚑</span>}
                   </span>
                   <Pipeline status={c.breachNotification.status} />
                   <Pipeline status={c.ransomwarePaymentPolicy.status} />
@@ -189,21 +194,23 @@ export default function CyberRegTracker() {
                 {open && (
                   <div style={{ padding: "4px 18px 20px", background: "#FCFCFB" }}>
                     <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, color: T.inkSoft, padding: "6px 0 10px" }}>
-                      Last verified {c.lastVerified} · National agency: {c.nationalCyberAgency.name} (est. {c.nationalCyberAgency.established})
+                      Last verified {c.lastVerified} · National agency:{" "}
+                      <a href={c.nationalCyberAgency.sources[0].url} target="_blank" rel="noreferrer" style={{ color: T.enacted }}>{c.nationalCyberAgency.name}</a>{" "}
+                      (est. {c.nationalCyberAgency.established})
                     </div>
-                    <Detail label="Breach notification" status={c.breachNotification.status} verify={c.breachNotification.verify} source={c.breachNotification.source}>
+                    <Detail label="Breach notification" status={c.breachNotification.status} pending={c.breachNotification.pending} sources={c.breachNotification.sources}>
                       <strong>{c.breachNotification.law}</strong><br />
                       Deadline: {c.breachNotification.deadline} · Regulator: {c.breachNotification.regulator}<br />
                       {c.breachNotification.summary}
                     </Detail>
-                    <Detail label="Ransomware payment policy" status={c.ransomwarePaymentPolicy.status} verify={c.ransomwarePaymentPolicy.verify} source={c.ransomwarePaymentPolicy.source}>
+                    <Detail label="Ransomware payment policy" status={c.ransomwarePaymentPolicy.status} pending={c.ransomwarePaymentPolicy.pending} sources={c.ransomwarePaymentPolicy.sources}>
                       <strong>{c.ransomwarePaymentPolicy.scope}</strong><br />
                       {c.ransomwarePaymentPolicy.summary}
                     </Detail>
-                    <Detail label="Data localization" status={c.dataLocalization.status} verify={c.dataLocalization.verify} source={c.dataLocalization.source}>
+                    <Detail label="Data localization" status={c.dataLocalization.status} pending={c.dataLocalization.pending} sources={c.dataLocalization.sources}>
                       {c.dataLocalization.summary}
                     </Detail>
-                    <Detail label="Budapest Convention" status={c.budapestConvention.status}>
+                    <Detail label="Budapest Convention" status={c.budapestConvention.status} sources={c.budapestConvention.sources}>
                       {c.budapestConvention.status === "ratified"
                         ? `Ratified/acceded ${c.budapestConvention.year}.`
                         : "Not a signatory."}
@@ -216,8 +223,8 @@ export default function CyberRegTracker() {
         </div>
 
         <p style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, color: T.inkSoft, marginTop: 16, lineHeight: 1.6 }}>
-          Methodology: every entry cites a primary source (statute or official government page). Amber ⚑ flags mark
-          fast-moving items pending re-verification. Informational only — not legal advice.
+          Methodology: entries cite laws, regulators and government pages wherever possible. Amber ⚑ flags mark changes
+          that are announced or passed but not yet in force. Informational only — not legal advice.
         </p>
       </main>
     </div>
